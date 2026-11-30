@@ -260,6 +260,9 @@
 - [x] Remise sup. sur toutes les lignes (ou les lignes sélectionnées) : clic sur le titre de la
   colonne « Rem. sup. ».
 
+- [x] Prix verrouillés et liste forcée : le PU HT reste, mais les colonnes Prix public, Prix remisé et
+  LPN suivent la liste forcée (pour comparer deux LPN).
+
 - [ ] Lenteurs de saisie sur les gros devis (≈ 400 lignes, sensibles dès 200)
   - [x] Chaque ligne du tableau dans son propre composant (`QuoteLineRow`) : une frappe ne redessine
     que sa ligne.

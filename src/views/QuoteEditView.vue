@@ -847,9 +847,37 @@ async function repriceLines(onlyPublic = false) {
   if (!priced.length && !locked) return;
   // La réf est déjà connue : on force un nouveau calcul.
   priced.forEach((l) => (l.resolvedRef = null));
-  await Promise.all(priced.map((l) => resolve(l)));
-  const detail = locked ? `${locked} prix verrouillé${locked > 1 ? "s" : ""} gardé${locked > 1 ? "s" : ""}` : undefined;
+  await Promise.all([
+    ...priced.map((l) => resolve(l)),
+    ...candidates.filter((l) => l.price_locked).map(refreshReferencePrices),
+  ]);
+  const detail = locked
+    ? `${locked} prix verrouillé${locked > 1 ? "s" : ""} gardé${locked > 1 ? "s" : ""} (colonnes de prix mises à jour pour comparer)`
+    : undefined;
   toast.add({ severity: "info", summary: "Prix recalculés", detail, life: 2500 });
+}
+
+/**
+ * Ligne au prix verrouillé : les prix de comparaison (public, remisé, LPN) suivent les conditions
+ * du devis (ex. une autre liste forcée), mais le PU HT et sa source ne bougent pas.
+ */
+async function refreshReferencePrices(line: EditLine) {
+  if (isCustom(line)) return;
+  const quantity = line.quantity;
+  try {
+    const p = await api.resolvePrice(pricing.value, line.product_ref, quantity);
+    if (line.quantity !== quantity || !line.price_locked) return;
+    Object.assign(line, {
+      public_price: p.public_price,
+      discounted_price: p.discounted_price,
+      lpn_price: p.lpn_price,
+      lpn_list: p.lpn_list,
+      lpnTiers: p.lpn_tiers,
+      lpnMinQty: p.lpn_min_qty,
+    });
+  } catch {
+    // Pas de prix dans ces conditions (ex. quantité mini de la liste) : on garde l'affichage.
+  }
 }
 
 /** En-tête de la colonne au cadenas : verrouiller (ou déverrouiller) toutes les lignes avec une réf. */

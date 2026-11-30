@@ -66,7 +66,7 @@ export const HELP: HelpSection[] = [
       },
       {
         title: "Liste de prix forcée",
-        text: "Le menu « Liste forcée » (listes favorites des Réglages) impose une liste de prix prioritaire pour tout le devis ; les prix sont recalculés aussitôt, sauf ceux des lignes cochées dans la colonne au cadenas, à droite du PU HT (« Verrouiller prix » ; un clic sur le cadenas de l'en-tête verrouille ou déverrouille toutes les lignes d'un coup). Pour mélanger deux listes : forcez la première, cochez le cadenas des lignes à garder, puis forcez la seconde — seules les lignes non cochées prennent ses prix. Un clic sur le code d'une liste de prix ouvre le détail de ses produits.",
+        text: "Le menu « Liste forcée » (listes favorites des Réglages) impose une liste de prix prioritaire pour tout le devis ; les prix sont recalculés aussitôt, sauf ceux des lignes cochées dans la colonne au cadenas, à droite du PU HT (« Verrouiller prix » ; un clic sur le cadenas de l'en-tête verrouille ou déverrouille toutes les lignes d'un coup). Pour mélanger deux listes : forcez la première, cochez le cadenas des lignes à garder, puis forcez la seconde — seules les lignes non cochées prennent ses prix. Sur les lignes verrouillées, le PU HT ne bouge pas mais les colonnes Prix public, Prix remisé et LPN suivent la liste forcée : verrouillez tout puis changez de liste forcée pour comparer deux LPN avant de choisir le prix. Un clic sur le code d'une liste de prix ouvre le détail de ses produits.",
       },
       {
         title: "Titres, textes et sous-totaux",
