@@ -12,6 +12,7 @@ import RadioButton from "primevue/radiobutton";
 import InputNumber from "primevue/inputnumber";
 import Select from "primevue/select";
 import Checkbox from "primevue/checkbox";
+import Popover from "primevue/popover";
 import {
   api,
   type Client,
@@ -857,6 +858,45 @@ const someLocked = computed(() => filledLines.value.some((l) => l.price_locked))
 function toggleAllLocked() {
   const lock = !allLocked.value;
   filledLines.value.forEach((l) => (l.price_locked = lock));
+}
+
+/**
+ * En-tête « Rem. sup. » : une même remise sup. sur toutes les lignes avec une réf (ou seulement
+ * les lignes sélectionnées). Vide : remise retirée.
+ */
+const bulkDiscountPanel = ref<InstanceType<typeof Popover> | null>(null);
+const bulkDiscountText = ref("");
+const bulkDiscountTargets = computed(() => {
+  const selected = filledLines.value.filter((l) => selectedKeys.value.has(l.key));
+  return selected.length ? selected : filledLines.value;
+});
+function openBulkDiscount(e: Event) {
+  const values = new Set(bulkDiscountTargets.value.map((l) => l.discount ?? 0));
+  const [only] = values;
+  bulkDiscountText.value = values.size === 1 && only ? editText(only, 3) : "";
+  bulkDiscountPanel.value?.toggle(e);
+  nextTick(() => (document.getElementById("bulk-discount") as HTMLInputElement | null)?.select());
+}
+function applyBulkDiscount(clear = false) {
+  const v = clear ? null : evalAmount(bulkDiscountText.value);
+  if (!clear && bulkDiscountText.value.trim() && v == null) {
+    toast.add({ severity: "warn", summary: "Remise illisible", life: 2500 });
+    return;
+  }
+  const discount = v ? Math.min(100, v) : 0;
+  const targets = bulkDiscountTargets.value;
+  for (const l of targets) {
+    l.discount = discount;
+    l.discountText = discount ? editText(discount, 3) : "";
+  }
+  bulkDiscountPanel.value?.hide();
+  const n = targets.length;
+  toast.add({
+    severity: "success",
+    summary: discount ? `Remise sup. de ${editText(discount, 3)} % appliquée` : "Remise sup. retirée",
+    detail: `${n} ligne${n > 1 ? "s" : ""}`,
+    life: 2500,
+  });
 }
 
 /** En-tête de la colonne à l'œil : masquer (ou afficher) le prix de toutes les lignes sur le PDF. */
@@ -2319,8 +2359,36 @@ provide(LINE_ROW_ACTIONS, {
                   <i :class="someLocked ? 'pi pi-lock' : 'pi pi-lock-open'" />
                 </button>
               </th>
-              <th v-tooltip.top="'Remise supplémentaire sur le prix de la ligne ; négative pour une augmentation (ex. −5 = +5 %)'" style="width: 72px" class="num">
-                Rem. sup.
+              <th v-tooltip.top="'Remise supplémentaire sur le prix de la ligne ; négative pour une augmentation (ex. −5 = +5 %). Clic : la même pour toutes les lignes'" style="width: 72px" class="num">
+                <button
+                  type="button"
+                  class="head-action"
+                  :disabled="!filledLines.length"
+                  aria-haspopup="dialog"
+                  @click="openBulkDiscount"
+                >
+                  Rem. sup. <i class="pi pi-angle-down" />
+                </button>
+                <Popover ref="bulkDiscountPanel">
+                  <form class="bulk-discount" @submit.prevent="applyBulkDiscount()">
+                    <label for="bulk-discount">
+                      Remise sup. sur
+                      {{
+                        bulkDiscountTargets.length === filledLines.length
+                          ? "toutes les lignes"
+                          : `les ${bulkDiscountTargets.length} lignes sélectionnées`
+                      }}
+                    </label>
+                    <div class="euro-input">
+                      <InputText id="bulk-discount" v-model="bulkDiscountText" inputmode="decimal" autocomplete="off" size="small" class="num" />
+                      <span>%</span>
+                    </div>
+                    <div class="bulk-actions">
+                      <Button label="Retirer" text size="small" severity="secondary" @click="applyBulkDiscount(true)" />
+                      <Button type="submit" label="Appliquer" icon="pi pi-check" size="small" />
+                    </div>
+                  </form>
+                </Popover>
               </th>
               <th v-tooltip.top="'PU HT après la remise sup. de la ligne'" style="width: 92px" class="num nowrap-head">Prix rem. sup.</th>
               <th ref="totalHeader" style="width: 100px" class="num">Total HT</th>
@@ -2828,6 +2896,42 @@ provide(LINE_ROW_ACTIONS, {
   position: sticky;
   top: 0;
   z-index: 2;
+}
+
+.lines .head-action {
+  all: unset;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lines .head-action:hover:not(:disabled) {
+  color: var(--p-primary-color);
+}
+
+.lines .head-action:disabled {
+  cursor: default;
+}
+
+.lines .head-action i {
+  font-size: 0.65rem;
+}
+
+.bulk-discount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 220px;
+  font-size: 0.875rem;
+}
+
+.bulk-discount .euro-input {
+  width: 110px;
+}
+
+.bulk-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
 }
 
 .lines th.nowrap-head {

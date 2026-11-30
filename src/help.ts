@@ -57,6 +57,10 @@ export const HELP: HelpSection[] = [
         text: "Le PU HT reste modifiable. Remise supplémentaire possible par ligne (colonne « Rem. sup. ») — négative pour une augmentation (ex. −5 = +5 % ; sur le PDF, le PU HT inclut l'augmentation et aucune remise n'apparaît) — ; la colonne « Prix rem. sup. » affiche alors le PU HT après cette remise (vide sans remise sup.), et remise globale sur les produits (les frais ne sont jamais remisés). Une ligne sous le prix seuil est signalée en rouge ; le prix seuil n'est jamais imprimé.",
       },
       {
+        title: "Remise sup. sur toutes les lignes",
+        text: "Cliquez sur le titre de la colonne « Rem. sup. » : la remise saisie (en %, négative pour une augmentation) est appliquée à toutes les lignes avec une référence, ou seulement aux lignes sélectionnées s'il y en a. « Retirer » enlève la remise sup. de ces lignes. Chaque ligne reste modifiable ensuite.",
+      },
+      {
         title: "Formule dans le PU HT",
         text: "Comme sous Excel, le PU HT accepte une formule qui commence par « = » : « =24,3*0,4 », « =24,3*(1-40%) ». Opérations + − * / et parenthèses, « % » pour un pourcentage, virgule ou point décimal. Le résultat s'affiche dès qu'on quitte la case (Tab, Entrée, flèches) ; la formule n'est pas gardée. Une formule illisible est signalée et le prix reste inchangé. Fonctionne aussi pour les frais et les prix d'une référence libre.",
       },

@@ -257,6 +257,9 @@
 - [x] Devis : colonne « Prix rem. sup. » (PU HT après la remise sup. de la ligne, vide sans remise),
   entre « Rem. sup. » et « Total HT » ; place prise sur la colonne Qté et la désignation.
 
+- [x] Remise sup. sur toutes les lignes (ou les lignes sélectionnées) : clic sur le titre de la
+  colonne « Rem. sup. ».
+
 - [ ] Lenteurs de saisie sur les gros devis (≈ 400 lignes, sensibles dès 200)
   - [x] Chaque ligne du tableau dans son propre composant (`QuoteLineRow`) : une frappe ne redessine
     que sa ligne.
